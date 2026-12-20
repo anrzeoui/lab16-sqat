@@ -1,24 +1,28 @@
-# Лаб 16 — Эцсийн нэгтгэсэн даалгавар
+# Лаборатори №16 — Эцсийн нэгтгэсэн даалгавар
 
-F.CSA313 Программ хангамжийн чанарын баталгаа ба тест (2026 намар)
+**Хичээл:** F.CSA313 — Программ хангамжийн чанарын баталгаа ба тест (2026)
+**Оюутан:** Ө. Анар
+**Оюутны код:** B242270129
 
-Кино театрын тасалбарын үнийн логик (TicketPricing) — спецификацитай,
-гэхдээ хэрэгжүүлэлтэд ХЭД ХЭДЭН алдаа нуугдсан.
+`results/versions.txt`:
 
-## Урсгал
-
-1. **Тест дизайн** — `test-design.md`-д EP/BVA хүснэгт бөглөх
-2. **Репо + CI** — branch protection, гурван хаалгатай `mvn -B verify`
-3. **PR #1** — спецификациас тестүүд бичих → улаан → алдаа баримтжуулж засах → ногоон
-4. **PR #2** — PIT mutation score хэмжиж сайжруулах
-5. **Review** — `review-checklist.md`-ээр
-
-## Командууд
-
-```bash
-mvn verify                                     # 3 хаалга: checkstyle + тест + хамралт(80%)
-mvn test-compile org.pitest:pitest-maven:mutationCoverage   # тайлан: target/pit-reports/index.html (test-compile-гүй бол «No mutations found»)
+```text
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-deb13u1-Debian, mixed mode, sharing)
+Apache Maven 3.9.9
+Maven home: /usr/share/maven
+Java version: 21.0.12.1, vendor: Debian, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en_US, platform encoding: UTF-8
+OS name: "linux", version: "6.12.113+deb13-amd64", arch: "amd64", family: "unix"
 ```
+
+## Тест дизайн ба workflow
+
+- [`test-design.md`](test-design.md): EP, BVA, 34 мөртэй төлөвлөгөө. Тестээс өмнө commit хийсэн (`214c095`).
+- [PR #1](https://github.com/anrzeoui/lab16-sqat/pull/1): улаан тест (`f395eca`) → 3 засвар (`c3c8a73`, `10b98c6`, `99927f3`) → ногоон. Self-review-ийн 3 сэтгэгдэл мөн энд.
+- [PR #2](https://github.com/anrzeoui/lab16-sqat/pull/2): PIT ба exception-ы шалгалт.
+- main хамгаалагдсан, шууд push татгалзагдсан: `results/direct-push-rejected.txt`.
 ## Олсон алдаанууд (PR #1)
 
 9 тест унасан ч алдаа кодын 3 байрлалд байна. Мөрийн дугаар нь starter commit-ийнх.
@@ -52,3 +56,14 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage   # тайлан: targ
 
 PR #2-т T22, T33, T34 тестийг exception-ы мессеж шалгадаг болгож чангатгасан. Нас ба `groupSize`-ийн шалгалт ижил
 төрлийн exception шиддэг тул төрлөөр нь ялгах боломжгүй байсан. PIT мессежийг мутац хийдэггүй учир score өөрчлөгдөөгүй.
+## Дүгнэлт
+
+BVA нь 1 ба 2-р алдааг барьсан, учир нь тэд зөвхөн 6 ба 65 нас дээр илэрдэг. 3-р алдааг EP-ийн "амралтын өдөр"
+анги дээр спецификациас тооцсон яг утгыг (12000) шалгаж олсон. Starter-ын 8 тест 3, 12, 30, 70 гэсэн ангийн дундах
+насыг авсан, `weekendCostsMore` нь үнэ өссөн эсэхийг л шалгасан тул юу ч олоогүй. Мөрийн хамралт эхнээсээ 100% байсан
+ч энэ нь мөр бүр ажилласныг л хэлдэг, үр дүн зөв эсэхийг хэлдэггүй. Mutation score харин 74% байж, зааг ба нэмэгдлийн
+хэмжээг тестүүд шалгаагүйг харуулсан. Гэхдээ PIT спецификацийг мэддэггүй тул кодын алдааг өөрөө олохгүй, зөвхөн тестийн
+мэдрэг чанарыг хэмждэг. 9 тест унасан ч алдаа 3 байсан нь унасан тест бүрийг кодын мөртэй холбож шинжлэх хэрэгтэйг
+харуулсан. Бодит ажилд шаардлагаас EP/BVA хүснэгт гаргаж, улаан тестийг засвараас өмнө PR-д оруулбал алдаа үнэхээр
+байсан бөгөөд засагдсан нь нотлогдоно. PIT-ийг үнэ тооцох мэт чухал логик дээр ажиллуулж, хамралт ба branch
+protection-ийг CI-ийн доод шалгуур болгох нь зүйтэй.
